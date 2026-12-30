@@ -1,0 +1,45 @@
+# Every push is tested. A tag like v0.4.0 is also built and put under Releases, straight from the code you see here.
+name: Test and release
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo test --locked
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: windows-2022
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Is it the version in Cargo.toml?
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
+      - name: Get NSIS, which makes the installer
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 -o nsis.zip https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.11/nsis-3.11.zip
+          echo "ef7ff767e5cbd9edd22add3a32c9b8f4500bb10d *nsis.zip" | sha1sum -c
+          /c/Windows/System32/tar.exe -xf nsis.zip
+          echo "MAKENSIS=$(cygpath -u "$RUNNER_TEMP")/nsis-3.11/makensis.exe" >> "$GITHUB_ENV"
+      - run: ./build.sh
+      - name: Put it under Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp "out/Chuckhole-Grab-Setup-${GITHUB_REF_NAME#v}.exe" Chuckhole-Grab-Setup.exe
+          sha256sum Chuckhole-Grab-Setup.exe > Chuckhole-Grab-Setup.exe.sha256
+          gh release create "$GITHUB_REF_NAME" Chuckhole-Grab-Setup.exe Chuckhole-Grab-Setup.exe.sha256 --title "Chuckhole Grab ${GITHUB_REF_NAME#v}" --notes "Download **Chuckhole-Grab-Setup.exe** and open it. Windows may say it doesn't know the publisher, because the app isn't signed. Choose **More info**, then **Run anyway**. The other file is its SHA-256, if you'd like to check the download."
