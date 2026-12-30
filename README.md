@@ -100,7 +100,7 @@ cargo test
 | `nab/keep.rs` | What it remembers |
 | `nab/host.rs` | What's different when it's part of another program |
 
-`src/nab` is also in [Chuckhole](https://chuckhole.appweblabs.com). `./into-chuckhole.sh` copies it there.
+`src/nab` is made so it can also be part of [Chuckhole](https://chuckhole.appweblabs.com). `./into-chuckhole.sh` copies it there.
 
 **Trying it without touching your screen** works in debug builds. `GRAB_DRIVE=<file>` with `x y n` in it is a pretend mouse, and everything is drawn 9000 dots to the left. `GRAB_TO` is where files go, and `LOCALAPPDATA` can be an empty folder. `--get mp4|mp3 <address> <log>` gets one without any window, and `--sheet <png>` draws everything on one picture.
 
