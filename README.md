@@ -3,11 +3,11 @@
 # Chuckhole Grab
 
 **A little monster that saves the video you're watching.**<br>
-One click for an MP4, or only the sound as an MP3. For Windows, in any browser.
+One click saves a video from your browser as an MP4, or only the sound as an MP3. A free Windows app, no extension needed.
 
 <img src="media/hero.gif" width="880" alt="A video plays in a browser. A small monster asks if you want it, eats the MP3 button, chews while it loads, and gets the finished file by parachute">
 
-[**Download for Windows**](https://github.com/shitiz4553/chuckhole-grab/releases/latest/download/Chuckhole-Grab-Setup.exe) · Windows 10 and 11 · under 1 MB · free and open source
+[**Download for Windows**](https://github.com/shitiz4553/chuckhole-grab/releases/latest/download/Chuckhole-Grab-Setup.exe) · Windows 10 and 11 · under 1 MB · free and open source · [Website](https://chuckhole.appweblabs.com/chuckhole-grab)
 
 </div>
 
