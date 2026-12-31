@@ -1,6 +1,7 @@
 //! Chuckhole Grab: a little monster that sits on the video you're looking at, and gets it for you as an MP4 or an MP3.
 #![windows_subsystem = "windows"]
 mod nab;
+mod update;
 use nab::ui;
 #[cfg(debug_assertions)]
 use nab::{fetch, join};
@@ -26,6 +27,6 @@ fn main() {
         Some("--join") => { let r = join::mp4(a[1].as_ref(), (a[2] != "-").then(|| a[2].as_ref()), a[3].as_ref(), &Default::default()); let _ = std::fs::write(format!("{}.txt", a[3]), format!("{r:?}")); }
         #[cfg(debug_assertions)]
         Some("--icon") => ui::icon(&a[1]),
-        _ => ui::run(),
+        _ => { update::watch(); ui::run() }
     }
 }

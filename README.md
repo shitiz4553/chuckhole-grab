@@ -55,6 +55,8 @@ If Windows is set to show no animations, it doesn't either.
 2. Windows may say it doesn't know the publisher, because the app isn't signed. Choose **More info**, then **Run anyway**. If you'd rather not, [build it yourself](#build-it).
 3. The first video takes a little longer: it gets [yt-dlp](https://github.com/yt-dlp/yt-dlp) then, about 24 MB.
 
+It keeps itself new: once a day it looks for a new version here, and installs it when you're not using it. You can switch that off in its settings. Versions before 0.6.0 can't do that yet, so get this one by hand.
+
 To remove it, uninstall **Chuckhole Grab** in Windows' settings. Your videos stay.
 
 **You have [Chuckhole](https://chuckhole.appweblabs.com)?** Then a **Send** button gives the video straight to a friend.
@@ -75,6 +77,8 @@ To notice a video it has to look at your browser. This is all of it, and where i
 
 - **The page in front** ([`eyes.rs`](src/nab/eyes.rs)): its address, and what's under your mouse, asked from Windows the way a screen reader does. Only while a browser is in front. On some pages it also compares tiny pictures of the place under your mouse, 28 by 28 dots, to see if it moves. None of that is sent anywhere, and only one thing is kept: when you close a video for good, a fingerprint (part of a SHA-256) of its address goes into `closed.txt`, so that it isn't offered again. Delete that file, and start the app again, to be asked about those videos again.
 - **The internet** ([`fetch.rs`](src/nab/fetch.rs)): when you save a video, your PC gets it straight from that site. When you go to the message with your mouse, it already asks the site what there is. yt-dlp comes from GitHub, is checked against its published SHA-256, and is renewed every few days, because sites change. YouTube sometimes needs [quickjs-ng](https://github.com/quickjs-ng/quickjs) too, always one fixed version.
+
+- **New versions** ([`update.rs`](src/update.rs)): once a day it asks this page on GitHub which version is the newest. A new one is checked against its published SHA-256 before it's installed. Nothing about you is sent, but like any site GitHub sees your internet address.
 
 There's no account, no tracking and no ads. Its settings are a text file in `%LOCALAPPDATA%\ChuckholeGrab`. If something goes wrong with a video, its address and the error go into `log.txt` beside it, and stay there.
 
@@ -101,6 +105,7 @@ cargo test
 | `nab/draw.rs` | The monster and its outfits |
 | `nab/keep.rs` | What it remembers |
 | `nab/host.rs` | What's different when it's part of another program |
+| `update.rs`, `update-try.sh` | Getting new versions of itself, and trying that for real on GitHub's machines |
 
 `src/nab` is made so it can also be part of [Chuckhole](https://chuckhole.appweblabs.com). `./into-chuckhole.sh` copies it there.
 

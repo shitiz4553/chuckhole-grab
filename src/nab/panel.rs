@@ -15,21 +15,21 @@ const FACE: f32 = 58.0;
 const FLIGHT: f32 = 0.55;
 
 #[derive(Clone, Copy, PartialEq, Debug)]
-pub enum Set { Close, On, Folder, Downloads, Look(u8), Color(u8), Hat(u8), Place(u8), Wait(u8), Eat, End(u8), Starts }
+pub enum Set { Close, On, Folder, Downloads, Look(u8), Color(u8), Hat(u8), Place(u8), Wait(u8), Eat, End(u8), Starts, Updates }
 #[derive(Default)]
 pub struct Panel {
     pub win: HWND, pub open: bool, pub at: POINT, pub s: f32, pub hot: Option<Set>, pub spots: Vec<(RECT, Set)>,
     /// Where each switch is on its way to its new place.
-    slide: [f32; 7],
+    slide: [f32; 8],
     /// What flies into the monster's mouth, since when, and from where.
     fly: Option<(Sign, Instant, (f32, f32))>,
     happy: Option<Instant>,
     pub born: Option<Instant>,
     pub chute: bool,
 }
-pub fn high() -> f32 { TOP + ROW * if host::ALONE { 9.0 } else { 8.0 } + HEADS + 14.0 }
+pub fn high() -> f32 { TOP + ROW * if host::ALONE { 10.0 } else { 8.0 } + HEADS + 14.0 }
 
-fn want(k: &keep::Keep) -> [f32; 7] { [!k.off as u8 as f32, k.look as f32, k.place as f32, k.wait as f32, k.eat as u8 as f32, k.end as f32, (host::ALONE && host::starts()) as u8 as f32] }
+fn want(k: &keep::Keep) -> [f32; 8] { [!k.off as u8 as f32, k.look as f32, k.place as f32, k.wait as f32, k.eat as u8 as f32, k.end as f32, (host::ALONE && host::starts()) as u8 as f32, k.updates as u8 as f32] }
 fn mix(a: Rgb, b: Rgb, t: f32) -> Rgb { let m = |a: u8, b: u8| (a as f32 + (b as f32 - a as f32) * t) as u8; (m(a.0, b.0), m(a.1, b.1), m(a.2, b.2)) }
 fn ease(t: f32) -> f32 { t * t * (3.0 - 2.0 * t) }
 
@@ -163,7 +163,10 @@ impl Panel {
         row(&mut px, y, "Waits for you", ROW); choice(&mut px, &mut spots, y, self.slide[3], &[("2 seconds", Set::Wait(0)), ("4", Set::Wait(1)), ("8", Set::Wait(2))], if k.place == 2 { 0.45 } else { 1.0 }); y += ROW * s;
         row(&mut px, y, "Eats the video while it loads", ROW); switch(&mut px, &mut spots, y, self.slide[4], Set::Eat); y += ROW * s;
         row(&mut px, y, "When it's done", ROW); choice(&mut px, &mut spots, y, self.slide[5], &[("Airdrop", Set::End(0)), ("Confetti", Set::End(1)), ("Nothing", Set::End(2))], 1.0); y += ROW * s;
-        if host::ALONE { row(&mut px, y, "Starts with Windows", ROW); switch(&mut px, &mut spots, y, self.slide[6], Set::Starts); }
+        if host::ALONE {
+            row(&mut px, y, "Starts with Windows", ROW); switch(&mut px, &mut spots, y, self.slide[6], Set::Starts); y += ROW * s;
+            row(&mut px, y, "Updates by itself", ROW); switch(&mut px, &mut spots, y, self.slide[7], Set::Updates);
+        }
 
         if let (Some((g, _, from)), Some(p)) = (self.fly, near) {
             let (mx, my) = draw::mouth(FACE * s);

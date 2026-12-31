@@ -48,7 +48,7 @@ impl Leash {
 impl Drop for Leash { fn drop(&mut self) { unsafe { let _ = CloseHandle(self.0); } } }
 
 /// Runs it to the end without a window. `line` gets what it says while it's running.
-fn run(c: &mut Command, stop: &AtomicBool, longest: Duration, line: &dyn Fn(&str)) -> Res<(bool, String, String)> {
+pub fn run(c: &mut Command, stop: &AtomicBool, longest: Duration, line: &dyn Fn(&str)) -> Res<(bool, String, String)> {
     let mut k = c.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped()).creation_flags(HIDDEN).spawn().map_err(|e| format!("Couldn't start it: {e}"))?;
     let leash = Leash::on(&k);
     let (out, mut err) = (k.stdout.take().unwrap(), k.stderr.take().unwrap());
@@ -73,13 +73,13 @@ fn run(c: &mut Command, stop: &AtomicBool, longest: Duration, line: &dyn Fn(&str
     drop(leash);
     Ok((ok, all, errs.join().unwrap_or_default()))
 }
-fn system(name: &str) -> PathBuf { PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into())).join("System32").join(name) }
+pub fn system(name: &str) -> PathBuf { PathBuf::from(std::env::var_os("SystemRoot").unwrap_or("C:\\Windows".into())).join("System32").join(name) }
 
 /* ---------- the tool ---------- */
 
 fn tool() -> PathBuf { keep::home().join("tool") }
 fn program() -> PathBuf { tool().join("yt-dlp.exe") }
-fn sum(p: &Path) -> Option<String> {
+pub fn sum(p: &Path) -> Option<String> {
     let (mut f, mut h, mut b) = (std::fs::File::open(p).ok()?, Sha256::new(), vec![0u8; 1 << 16]);
     loop { let n = f.read(&mut b).ok()?; if n == 0 { break } h.update(&b[..n]) }
     Some(h.finalize().iter().map(|b| format!("{b:02x}")).collect())

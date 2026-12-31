@@ -50,18 +50,19 @@ fn hero() {
     keep::change(|k| (k.look, k.color, k.hat, k.end) = (2, 0, 0, 0));
     let l = Letters::new();
     let (s, job) = (1.25, |now| [Job::shown("Walking home", Want::Mp3, now)]);
-    let (nx, ny) = (440.0 - 159.0 * s, 250.0 - 38.0 * s);
+    let (nx, ny) = (880.0 - 332.0 * s, 550.0 - 90.0 * s);
     let act = Act::new(0, true, (880.0 - 332.0 * s + 33.0 * s, 550.0 - 92.0 * s + 40.0 * s), 0.0, s).unwrap();
     for f in 0..(9.4 * RATE) as i32 {
         let t = f as f32 / RATE;
         let mut px = Pixmap::new(880, 550).unwrap();
         page(&mut px, t);
         let (ask, click, done) = (1.0, 2.8, 5.6);
-        if t > click + 0.1 {
+        // It takes the place of the note, once that has swallowed the button.
+        if t > click + 0.55 {
             let now = if t < done { Now::Loading(((t - click - 0.1) / (done - click - 0.2)).clamp(0.0, 1.0)) } else { Now::Done("a".into()) };
             let a = act.at(t - done);
             let open = t > done + 0.8 && a.is_some();
-            if let Some((c, _)) = card(s, &job(now), None, true, (t < done).then_some(t), open) { put(&mut px, &c, 880.0 - 332.0 * s, 550.0 - 92.0 * s, ((t - click - 0.1) * 6.0).min(1.0)) }
+            if let Some((c, _)) = card(s, &job(now), None, true, (t < done).then_some(t), open) { put(&mut px, &c, 880.0 - 332.0 * s, 550.0 - 92.0 * s, ((t - click - 0.55) * 6.0).min(1.0)) }
             if let Some((p, at)) = a.filter(|_| t > done) { put(&mut px, &p, at.x as f32, at.y as f32, 1.0) }
         }
         if t > ask && t < click + 0.55 {
@@ -70,7 +71,7 @@ fn hero() {
             if let Some((n, _)) = note(&l, s, hot, true, bite) { let p = ((t - ask) * 5.0).min(1.0); put(&mut px, &n, nx, ny + (1.0 - p) * 14.0, p) }
         }
         let (bx, by) = (nx + 152.0 * s, ny + 50.0 * s);
-        let (x, y) = if t < 3.4 { (mix(690.0, bx, (t - 1.5) / 0.9), mix(440.0, by, (t - 1.5) / 0.9)) } else { (mix(bx, 560.0, (t - 3.6) / 1.2), mix(by, 420.0, (t - 3.6) / 1.2)) };
+        let (x, y) = if t < 3.4 { (mix(560.0, bx, (t - 1.5) / 0.9), mix(300.0, by, (t - 1.5) / 0.9)) } else { (mix(bx, 560.0, (t - 3.6) / 1.2), mix(by, 420.0, (t - 3.6) / 1.2)) };
         hand(&mut px, x, y, (t - click).abs() < 0.1);
         send(&px);
     }
@@ -83,10 +84,10 @@ fn looks() {
         keep::change(|k| (k.look, k.color, k.hat, k.end) = (look, color, hat, (n % 3) as u8));
         let p = m.get_or_insert_with(|| { let mut p = Panel::on(HWND::default(), 1.0); p.start(); p.born = None; p });
         for f in 0..18 {
-            let mut px = Pixmap::new(880, 520).unwrap();
+            let mut px = Pixmap::new(880, 560).unwrap();
             px.fill(if look == 2 { Color::from_rgba8(70, 62, 104, 255) } else { Color::from_rgba8(196, 206, 236, 255) });
             p.step();
-            if let Some((a, _)) = p.picture(&l) { put(&mut px, &a, 24.0, (520.0 - panel::high()) / 2.0, 1.0) }
+            if let Some((a, _)) = p.picture(&l) { put(&mut px, &a, 24.0, (560.0 - panel::high()) / 2.0, 1.0) }
             let t = f as f32 / RATE;
             if let Some((a, _)) = note(&l, 1.25, None, true, None) { put(&mut px, &a, 456.0, 70.0, 1.0) }
             let jobs = [Job::shown("Walking home", Want::Mp4, Now::Loading(0.2 + (n as f32 + t) * 0.07)), Job::shown("A very good song", Want::Mp3, Now::Done("a".into()))];
@@ -96,5 +97,5 @@ fn looks() {
         }
     }
 }
-/// Raw pictures, one after the other, to stdout: 880 by 550, or 880 by 520.
+/// Raw pictures, one after the other, to stdout: 880 by 550, or 880 by 560.
 pub fn film(name: &str) { if name == "looks" { looks() } else { hero() } }

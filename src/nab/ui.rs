@@ -520,6 +520,7 @@ fn set(d: Set) {
         Set::Eat => { keep::change(|k| k.eat = !k.eat); if keep::get().eat { with(|a| a.panel.feed(Sign::Play, Some(Set::Eat))); } }
         Set::End(n) => { keep::change(|k| k.end = n); film = Some(n) }
         Set::Starts => host::set_starts(!host::starts()),
+        Set::Updates => keep::change(|k| k.updates = !k.updates),
     }
     with(|a| {
         // It shows what you've chosen, right on itself.
@@ -823,12 +824,19 @@ fn tell_it(m: u32) -> bool { unsafe { FindWindowW(class(), MAIN_NAME).is_ok_and(
 pub fn quit() { tell_it(WM_CLOSE); }
 /// Opens the settings of the one that's running. It may only just be starting.
 pub fn settings() { for _ in 0..40 { if tell_it(WM_SET) { return } std::thread::sleep(Duration::from_millis(50)) } }
+/// Nothing of it is on the screen, nothing is being got, and there's no game or film on. Then it can be closed for a moment, and nobody notices.
+#[allow(dead_code)] // Chuckhole has its own way
+pub fn idle() -> bool {
+    let hidden = |n| unsafe { FindWindowW(class(), n).is_ok_and(|w| !IsWindowVisible(w).as_bool()) };
+    let full = unsafe { SHQueryUserNotificationState() }.is_ok_and(|s| [QUNS_BUSY, QUNS_RUNNING_D3D_FULL_SCREEN, QUNS_PRESENTATION_MODE].contains(&s));
+    JOBS.lock().unwrap().is_empty() && [w!("Chuckhole Grab monster"), w!("Chuckhole Grab card"), w!("Chuckhole Grab airdrop"), w!("Chuckhole Grab settings")].into_iter().all(hidden) && !full
+}
 pub fn run() {
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
         let _one = CreateMutexW(None, false, if eyes::driven() { w!("ChuckholeGrabTest") } else { host::ONLY });
-        // Started again while it's running: then you're looking for its settings.
-        if GetLastError() == ERROR_ALREADY_EXISTS { return if host::ALONE { settings() } }
+        // Started again while it's running: then you're looking for its settings. Unless it was the installer, after an update.
+        if GetLastError() == ERROR_ALREADY_EXISTS { return if host::ALONE && !std::env::args().any(|a| a == "--again") { settings() } }
         let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
         let _ = keep::get();
         fetch::sweep();
@@ -855,7 +863,7 @@ pub fn run() {
 #[allow(dead_code)]
 pub fn sheet(to: &str) {
     let l = Letters::new();
-    let mut px = Pixmap::new(1700, 1420).unwrap();
+    let mut px = Pixmap::new(1700, 1460).unwrap();
     px.fill(tiny_skia::Color::from_rgba8(150, 160, 178, 255));
     let mut lay = |p: &Pixmap, x: i32, y: i32| px.draw_pixmap(x, y, p.as_ref(), &Default::default(), tiny_skia::Transform::identity(), None);
     let j = |t: &str, want, now, started| Job { url: "https://www.pinterest.com/pin/1/".into(), want, title: t.into(), now, stop: Default::default(), started, ended: None };
@@ -871,7 +879,7 @@ pub fn sheet(to: &str) {
     }
     for (i, hat) in (0..HATS as u8).enumerate() {
         keep::change(|k| (k.look, k.hat) = (1 + i as u8 % 2, hat));
-        for (n, hot) in [None, Some(Do::Ask), Some(Do::Never)].into_iter().enumerate() { if let Some((p, _)) = tiny(1.0 + n as f32 * 0.5, hot) { lay(&p, 20 + i as i32 * 235 + [0, 50, 125][n], 1300) } }
+        for (n, hot) in [None, Some(Do::Ask), Some(Do::Never)].into_iter().enumerate() { if let Some((p, _)) = tiny(1.0 + n as f32 * 0.5, hot) { lay(&p, 20 + i as i32 * 235 + [0, 50, 125][n], 1345) } }
     }
     if let Some((p, _)) = card(1.75, &all[..3], None, true, Some(0.1), false) { lay(&p, 900, 500) }
     let mut p = Pixmap::new(1010, 460).unwrap();

@@ -11,6 +11,6 @@ one() { # its name and its size. With settings of its own, so that yours stay as
   LOCALAPPDATA=$(cygpath -w "$D/$1") "$APP" --film "$1" > "$D/$1.raw"
   ffmpeg -loglevel error -y -f rawvideo -pix_fmt rgba -s "$2" -r 20 -i "$D/$1.raw" -vf "split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" "media/$1.gif"
 }
-one hero 880x550 & one looks 880x520 &
+one hero 880x550 & one looks 880x560 &
 for j in $(jobs -p); do wait "$j"; done
 ls -la media

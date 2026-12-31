@@ -28,8 +28,10 @@ pub struct Keep {
     pub eat: bool,
     /// When a video is done: an airdrop, confetti, or nothing.
     pub end: u8,
+    /// Gets new versions of itself. In Chuckhole that's Chuckhole's own business.
+    pub updates: bool,
 }
-impl Default for Keep { fn default() -> Self { Keep { off: false, not_on: vec![], folder: String::new(), look: 0, color: 0, hat: 0, place: 1, corner: 0, wait: 1, eat: true, end: 0 } } }
+impl Default for Keep { fn default() -> Self { Keep { off: false, not_on: vec![], folder: String::new(), look: 0, color: 0, hat: 0, place: 1, corner: 0, wait: 1, eat: true, end: 0, updates: true } } }
 /// How long it waits for you, in ms.
 pub const WAITS: [u32; 3] = [2000, 4000, 8000];
 static KEEP: Mutex<Option<Keep>> = Mutex::new(None);
@@ -54,13 +56,14 @@ fn read(t: &str) -> Keep {
             "wait" => k.wait = small(WAITS.len(), k.wait),
             "eat" => k.eat = v == "1",
             "end" => k.end = small(3, k.end),
+            "updates" => k.updates = v == "1",
             _ => {}
         }
     }
     k
 }
 fn write(k: &Keep) -> String {
-    let mut t = format!("off={}\nfolder={}\nlook={}\ncolor={}\nhat={}\nasks={}\ncorner={}\nwait={}\neat={}\nend={}\n", k.off as u8, k.folder, k.look, k.color, k.hat, k.place, k.corner, k.wait, k.eat as u8, k.end);
+    let mut t = format!("off={}\nfolder={}\nlook={}\ncolor={}\nhat={}\nasks={}\ncorner={}\nwait={}\neat={}\nend={}\nupdates={}\n", k.off as u8, k.folder, k.look, k.color, k.hat, k.place, k.corner, k.wait, k.eat as u8, k.end, k.updates as u8);
     for s in &k.not_on { t += &format!("not={s}\n") }
     t
 }
@@ -134,7 +137,7 @@ mod tests {
     use super::*;
     #[test]
     fn it_reads_what_it_wrote() {
-        let k = Keep { off: true, not_on: vec!["a.com".into(), "b.org".into()], folder: "D:\\My = films".into(), look: 2, color: 3, hat: 2, place: 0, corner: 3, wait: 2, eat: false, end: 2 };
+        let k = Keep { off: true, not_on: vec!["a.com".into(), "b.org".into()], folder: "D:\\My = films".into(), look: 2, color: 3, hat: 2, place: 0, corner: 3, wait: 2, eat: false, end: 2, updates: false };
         assert_eq!(read(&write(&k)), k);
         assert_eq!(read("rubbish\nx=1\nlook=9\nhat=200\ncolor=-1"), Keep::default());
         // One from 0.3.0 had only these two.

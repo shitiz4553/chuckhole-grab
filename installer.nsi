@@ -20,7 +20,7 @@ VIAddVersionKey LegalCopyright "AppWeb Labs"
 !define MUI_ICON "icon.ico"
 !define MUI_UNICON "icon.ico"
 !define MUI_FINISHPAGE_TITLE "It’s ready"
-!define MUI_FINISHPAGE_TEXT "Play a video in your browser, and a little monster offers to get it as an MP4 or an MP3. Then it waits in the corner of the screen; put your mouse on it to ask it again. It starts with Windows, and its icon beside the clock can switch that off. The first time it gets a small helper, about 24 MB."
+!define MUI_FINISHPAGE_TEXT "Play a video in your browser, and a little monster offers to get it as an MP4 or an MP3. Then it waits in the corner of the screen; click it to be asked again. It starts with Windows, and its icon beside the clock can switch that off. The first time it gets a small helper, about 24 MB."
 !define MUI_FINISHPAGE_RUN "$INSTDIR\ChuckholeGrab.exe"
 !define MUI_FINISHPAGE_RUN_TEXT "Start it now"
 !insertmacro MUI_PAGE_INSTFILES
@@ -28,6 +28,26 @@ VIAddVersionKey LegalCopyright "AppWeb Labs"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "English"
+; The app updates itself with /S /R: quietly, and then it's started again, also if something went wrong.
+Var AGAIN
+Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/R" $1
+  IfErrors +2
+    StrCpy $AGAIN "1"
+FunctionEnd
+!macro BACK
+  StrCmp $AGAIN "1" 0 +2
+    Exec '"$INSTDIR\ChuckholeGrab.exe" --again'
+!macroend
+Function .onInstSuccess
+  !insertmacro BACK
+FunctionEnd
+Function .onInstFailed
+  !insertmacro BACK
+FunctionEnd
+
 !macro CLOSE un
 Function ${un}CloseApp
   IfFileExists "$INSTDIR\ChuckholeGrab.exe" 0 done
@@ -84,9 +104,12 @@ Section Uninstall
   Delete "$SMPROGRAMS\Chuckhole Grab.lnk"
   Delete "$LOCALAPPDATA\ChuckholeGrab\settings.txt"
   Delete "$LOCALAPPDATA\ChuckholeGrab\log.txt"
+  Delete "$LOCALAPPDATA\ChuckholeGrab\closed.txt"
+  Delete "$LOCALAPPDATA\ChuckholeGrab\update.txt"
   Delete "$LOCALAPPDATA\ChuckholeGrab\tool.sum"
   Delete "$LOCALAPPDATA\ChuckholeGrab\qjs.exe"
   Delete "$LOCALAPPDATA\ChuckholeGrab\qjs.part"
+  RMDir /r "$LOCALAPPDATA\ChuckholeGrab\update"
   RMDir /r "$LOCALAPPDATA\ChuckholeGrab\tool"
   RMDir /r "$LOCALAPPDATA\ChuckholeGrab\tool.new"
   RMDir /r "$LOCALAPPDATA\ChuckholeGrab\cache"
