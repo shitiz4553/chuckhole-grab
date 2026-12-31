@@ -40,7 +40,7 @@ fn doze(t: Option<Duration>) {
     let was = *g;
     match t { Some(t) => drop(WAKE.1.wait_timeout_while(g, t, |n| *n == was)), None => drop(WAKE.1.wait_while(g, |n| *n == was)) }
 }
-/// What isn't offered for now, and until when: it was closed, or it's being got already.
+/// What isn't offered for now, and until when: it's being got already.
 static ENOUGH: Mutex<Vec<(String, Instant)>> = Mutex::new(vec![]);
 pub fn enough(url: &str, long: Duration) { ENOUGH.lock().unwrap().push((url.into(), Instant::now() + long)); wake() }
 fn is_enough(url: &str) -> bool { let mut l = ENOUGH.lock().unwrap(); let now = Instant::now(); l.retain(|e| e.1 > now); l.iter().any(|e| e.0 == url) }
@@ -141,7 +141,7 @@ pub fn watch(tell: impl Fn(Tell)) {
             asked = None;
             continue;
         }
-        let allowed = |u: &str| !is_enough(u) && !links::site(u).is_some_and(|s| k.not_on.contains(&s));
+        let allowed = |u: &str| !is_enough(u) && !keep::is_never(u) && !links::site(u).is_some_and(|s| k.not_on.contains(&s));
 
         // Is the page itself a video? Its address is asked for when its title changes, and now and then.
         let now = title(w);

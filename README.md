@@ -14,10 +14,12 @@ One click saves a video from your browser as an MP4, or only the sound as an MP3
 ## How it works
 
 1. Watch a video for a few seconds. YouTube, Pinterest, Instagram, Facebook, or almost any other page with a video on it.
-2. A small message asks if you want it. Click **MP4** or **MP3**.
+2. A small message in the corner asks if you want it. Click **MP4** or **MP3**.
 3. The monster eats it, and drops it in your folder.
 
-If you don't answer, the message folds into a tiny monster in the corner after four seconds. Go there with your mouse, and it asks again. It asks once about each video, stays away from films that fill the screen, and doesn't bother you when you only pass over a preview.
+If you close the message, or don't answer for four seconds, it folds into a tiny monster. Click the monster, and it asks again. Its very small cross closes it for good, for that video. You can drag both wherever you like, and the next video asks in the corner nearest to there.
+
+It asks once about each video, stays away from films that fill the screen, and doesn't bother you when you only pass over a preview.
 
 There's nothing to add to your browser, no address to copy, and no website full of ads.
 
@@ -30,7 +32,7 @@ Click the wheel on the message, or the monster beside the clock.
 - **Save to** any folder you like
 - **Light, dark**, or like Windows
 - Seven **colours** and seven **outfits**
-- Where it asks: in the **middle**, in the **corner**, or **only the monster**, and how long it waits
+- Where it asks: in the **corner**, in the **middle**, or **only the monster**, and how long it waits
 - **Eats the video** while it loads, or just shows a bar
 - An **airdrop**, **confetti** or nothing when it's done
 - Right-click the message for **Never on this site**
@@ -71,7 +73,7 @@ Save what you made yourself, what's free to share, or what you have permission f
 
 To notice a video it has to look at your browser. This is all of it, and where in the code:
 
-- **The page in front** ([`eyes.rs`](src/nab/eyes.rs)): its address, and what's under your mouse, asked from Windows the way a screen reader does. Only while a browser is in front. On some pages it also compares tiny pictures of the place under your mouse, 28 by 28 dots, to see if it moves. None of that is kept or sent anywhere.
+- **The page in front** ([`eyes.rs`](src/nab/eyes.rs)): its address, and what's under your mouse, asked from Windows the way a screen reader does. Only while a browser is in front. On some pages it also compares tiny pictures of the place under your mouse, 28 by 28 dots, to see if it moves. None of that is sent anywhere, and only one thing is kept: when you close a video for good, a fingerprint (part of a SHA-256) of its address goes into `closed.txt`, so that it isn't offered again. Delete that file, and start the app again, to be asked about those videos again.
 - **The internet** ([`fetch.rs`](src/nab/fetch.rs)): when you save a video, your PC gets it straight from that site. When you go to the message with your mouse, it already asks the site what there is. yt-dlp comes from GitHub, is checked against its published SHA-256, and is renewed every few days, because sites change. YouTube sometimes needs [quickjs-ng](https://github.com/quickjs-ng/quickjs) too, always one fixed version.
 
 There's no account, no tracking and no ads. Its settings are a text file in `%LOCALAPPDATA%\ChuckholeGrab`. If something goes wrong with a video, its address and the error go into `log.txt` beside it, and stay there.
